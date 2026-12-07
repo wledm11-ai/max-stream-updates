@@ -16,6 +16,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import android.content.Intent
+import android.net.Uri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import com.maxstream.tv.core.Subscription
@@ -28,6 +31,7 @@ import com.maxstream.tv.core.Subscription
     val categories by vm.categories.collectAsStateWithLifecycle()
     val kind by vm.section.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     var tmdb by remember { mutableStateOf(s.tmdbKey) }
     var subtitle by remember { mutableStateOf(s.subtitleKey) }
     var pin by remember { mutableStateOf("") }
@@ -119,6 +123,15 @@ import com.maxstream.tv.core.Subscription
                 MsButton("0") { vm.prefs.updateSettings { it.copy(subtitleOffsetMs = 0) } }
             } }
             item { SettingsSectionHeader(l("المشغل والتحديث", "Player and refresh"), "05") }
+            item {
+                MsButton(l("تحديث التطبيق", "Update app"), onClick = {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/wledm11-ai/max-stream-updates/releases/latest"))
+                    runCatching { context.startActivity(intent) }
+                })
+            }
+            item { Text(l("يفتح زر التحديث صفحة أحدث إصدار على GitHub لتنزيل APK وتثبيته على جهاز التلفاز. هذا مختلف عن تحديث قائمة التشغيل.",
+                "Update app opens the latest GitHub release page so you can download and install the APK on your TV. This is separate from playlist refresh."),
+                color = MaxMutedText, fontSize = 13.sp) }
             item { ChoiceRow(l("حد أقصى لدقة الفيديو", "Maximum video height"), s.maxVideoHeight.toString(), listOf("0", "480", "720", "1080", "2160")) { value -> vm.prefs.updateSettings { it.copy(maxVideoHeight = value.toInt()) } } }
             item { Text(l("0 = تلقائي. يطبق حد الجودة عندما يوفر البث مسارات متعددة، ولا يحوّل جودة قناة ثابتة.", "0 = automatic. A quality cap requires multiple source tracks; it does not transcode fixed-quality channels."), fontSize = 13.sp) }
             item { ChoiceRow(l("Buffer بالثواني", "Buffer in seconds"), s.bufferSeconds.toString(), listOf("5", "15", "30", "60")) { value -> vm.prefs.updateSettings { it.copy(bufferSeconds = value.toInt()) } } }

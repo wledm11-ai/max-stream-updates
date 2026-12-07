@@ -200,16 +200,16 @@ import com.maxstream.tv.core.*
                             vm.search(value)
                         })
                     Spacer(Modifier.weight(1f))
-                    MsButton(l("Playlist", "Playlist"), Modifier.width(118.dp).height(34.dp)
+                    MsButton(l("Playlist", "Playlist"), Modifier.width(102.dp).height(30.dp)
                         .border(1.dp, MaxPurpleSoft.copy(alpha = .55f), RoundedCornerShape(18.dp))
                         .focusRequester(playlistRequester)
                         .focusProperties { canFocus = section == "HOME"; left = searchRequester; right = profileRequester; down = firstContentRequester },
                         onClick = { playlistOpen = true }, containerColor = MaxNavySurface.copy(alpha = .82f),
-                        buttonShape = RoundedCornerShape(18.dp), textSize = 12.sp)
-                    Box(Modifier.width(94.dp).height(42.dp), contentAlignment = Alignment.Center) {
+                        buttonShape = RoundedCornerShape(16.dp), textSize = 11.sp)
+                    Box(Modifier.width(86.dp).height(38.dp), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                            Text(java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date()), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black)
-                            Text(java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(java.util.Date()), color = MaxPurpleSoft, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+                            Text(java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date()), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Black)
+                            Text(java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(java.util.Date()), color = MaxPurpleSoft, fontSize = 8.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                     if (profileOpen) {
@@ -589,7 +589,7 @@ private fun avatarValue(symbol: String, colorIndex: Int) = "${symbol.take(4)}|${
     onDown: FocusRequester? = null, onClick: () -> Unit) {
     val shape = CircleShape
     Button(onClick = onClick,
-        modifier = Modifier.size(42.dp).shadow(5.dp, shape)
+    modifier = Modifier.size(34.dp).shadow(4.dp, shape)
             .then(if (requester == null) Modifier else Modifier.focusRequester(requester))
             .border(1.dp, MaxPurpleSoft.copy(alpha = .55f), shape)
             .focusProperties { this.canFocus = canFocus; if (onDown != null) down = onDown },
@@ -597,7 +597,7 @@ private fun avatarValue(symbol: String, colorIndex: Int) = "${symbol.take(4)}|${
         colors = ButtonDefaults.colors(containerColor = MaxNavySurface.copy(alpha = .82f), contentColor = Color.White,
             focusedContainerColor = MaxNavySurface.copy(alpha = .92f), focusedContentColor = Color.White),
         contentPadding = PaddingValues(0.dp)) {
-        PremiumIcon("profile", Modifier.size(27.dp), Color.White)
+        PremiumIcon("profile", Modifier.size(22.dp), Color.White)
     }
 }
 
@@ -610,7 +610,7 @@ private fun avatarValue(symbol: String, colorIndex: Int) = "${symbol.take(4)}|${
     var editing by remember { mutableStateOf(false) }
     val micRequester = remember { FocusRequester() }
     val shape = RoundedCornerShape(22.dp)
-    Box(Modifier.width(250.dp).height(38.dp).clip(shape)
+    Box(Modifier.width(215.dp).height(32.dp).clip(shape)
         .background(MaxNavySurface.copy(alpha = .82f))
         .border(1.dp, if (focused) LocalAccent.current else MaxPurpleSoft.copy(alpha = .55f), shape)
         .focusGroup(), contentAlignment = Alignment.CenterStart) {
@@ -638,13 +638,13 @@ private fun avatarValue(symbol: String, colorIndex: Int) = "${symbol.take(4)}|${
                     horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     PremiumIcon("search", Modifier.size(19.dp), LocalAccent.current)
                     Box(Modifier.weight(1f).padding(end = 30.dp)) {
-                        if (value.isBlank()) Text(l("بحث", "Search"), color = MaxMutedText, fontSize = 13.sp)
+                        if (value.isBlank()) Text(l("بحث", "Search"), color = MaxMutedText, fontSize = 12.sp)
                         inner()
                     }
                 }
             })
         Button(onClick = onVoiceSearch,
-            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 3.dp).size(32.dp)
+            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 2.dp).size(27.dp)
                 .focusRequester(micRequester)
                 .focusProperties {
                     if (onRight != null) right = onRight
@@ -655,7 +655,7 @@ private fun avatarValue(symbol: String, colorIndex: Int) = "${symbol.take(4)}|${
             colors = ButtonDefaults.colors(containerColor = Color.Transparent, contentColor = LocalAccent.current,
                 focusedContainerColor = LocalAccent.current.copy(alpha = .30f), focusedContentColor = Color.White),
             contentPadding = PaddingValues(0.dp)) {
-            PremiumIcon("mic", Modifier.size(19.dp), LocalAccent.current)
+            PremiumIcon("mic", Modifier.size(16.dp), LocalAccent.current)
         }
     }
 }
@@ -691,13 +691,13 @@ private fun avatarValue(symbol: String, colorIndex: Int) = "${symbol.take(4)}|${
 @Composable private fun TopSettingsButton(canFocus: Boolean, onClick: () -> Unit) {
     val shape = CircleShape
     Button(onClick = onClick,
-        modifier = Modifier.size(38.dp).shadow(5.dp, shape)
+        modifier = Modifier.size(34.dp).shadow(4.dp, shape)
             .focusProperties { this.canFocus = canFocus },
         shape = ButtonDefaults.shape(shape, shape, shape, shape, shape),
         colors = ButtonDefaults.colors(containerColor = MaxNavySurface.copy(alpha = .72f), contentColor = Color.White,
             focusedContainerColor = LocalAccent.current, focusedContentColor = Color.White),
         contentPadding = PaddingValues(0.dp)) {
-        PremiumIcon("settings", Modifier.size(27.dp), Color.White)
+        PremiumIcon("settings", Modifier.size(22.dp), Color.White)
     }
 }
 
