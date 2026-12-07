@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import com.maxstream.tv.core.Subscription
+import com.maxstream.tv.BuildConfig
 import kotlinx.coroutines.launch
 
 private data class SettingsTile(val id: String, val icon: String, val titleAr: String, val titleEn: String,
@@ -158,10 +159,31 @@ private val settingsTiles = listOf(
                     "PROFILES" -> item { Text(l("تتم إدارة البروفايلات من زر المشاهد في أعلى الواجهة الرئيسية. لكل بروفايل مفضلات وسجل مشاهدة مستقل.", "Profiles are managed from the viewer button at the top of Home. Each profile has separate favorites and watch history."), color = MaxMutedText, fontSize = 17.sp, modifier = Modifier.padding(top = 20.dp)) }
                     "UPDATE" -> {
                         item { MsButton(if (busy) l("جارٍ تحديث قائمة التشغيل…", "Refreshing playlist…") else l("تحديث قائمة التشغيل الآن", "Refresh playlist now"), enabled = !busy && active.isNotBlank(), onClick = { vm.refresh() }) }
-                        item { MsButton(if (updateStatus == "loading") l("جارٍ تنزيل التحديث…", "Downloading update…") else l("تحديث التطبيق", "Update app"), enabled = updateStatus != "loading", onClick = { updateStatus = "loading"; updateScope.launch { AppUpdater.downloadLatest(context).onSuccess { apk -> updateStatus = "installing"; runCatching { AppUpdater.install(context, apk) }.onFailure { updateStatus = "error" } }.onFailure { updateStatus = "error" } } }) }
-                        item { Text(when (updateStatus) { "loading" -> l("يتم تنزيل أحدث APK تلقائياً… لا تغلق التطبيق.", "The latest APK is downloading automatically… do not close the app."); "installing" -> l("اكتمل التنزيل، جارٍ فتح شاشة التثبيت.", "Download complete, opening the installer."); "error" -> l("تعذر تنزيل التحديث. تحقق من اتصال الإنترنت ووجود إصدار منشور.", "Update download failed. Check internet and that a release is published."); else -> l("ينزّل أحدث APK ثم يفتح شاشة التثبيت مباشرة.", "Downloads the latest APK then opens the installer directly.") }, color = MaxMutedText, fontSize = 13.sp) }
+                        item { MsButton(if (updateStatus == "loading") l("جارٍ فحص التحديث…", "Checking for updates…") else l("تحديث التطبيق", "Update app"), enabled = updateStatus != "loading", onClick = {
+                            updateStatus = "loading"
+                            updateScope.launch {
+                                AppUpdater.latestRelease().onSuccess { release ->
+                                    val installed = AppUpdater.installedVersion(context)
+                                    if (!AppUpdater.isNewer(release.version, installed)) {
+                                        updateStatus = "upToDate"
+                                    } else {
+                                        AppUpdater.downloadLatest(context, release).onSuccess { apk ->
+                                            updateStatus = "installing"
+                                            runCatching { AppUpdater.install(context, apk) }.onFailure { updateStatus = "error" }
+                                        }.onFailure { updateStatus = "error" }
+                                    }
+                                }.onFailure { updateStatus = "error" }
+                            }
+                        }) }
+                        item { Text(when (updateStatus) {
+                            "loading" -> l("يتم فحص رقم الإصدار قبل التنزيل…", "Checking the version before downloading…")
+                            "upToDate" -> l("هذا أحدث إصدار مثبت بالفعل.", "This is already the latest installed version.")
+                            "installing" -> l("اكتمل التنزيل، جارٍ فتح شاشة التثبيت.", "Download complete, opening the installer.")
+                            "error" -> l("تعذر فحص التحديث أو تنزيله. تحقق من اتصال الإنترنت.", "Update check or download failed. Check your internet connection.")
+                            else -> l("يفحص رقم النسخة أولاً، ولا ينزّل APK إذا كانت النسخة الحالية هي الأحدث.", "Checks the version first and will not download the APK when this version is already current.")
+                        }, color = if (updateStatus == "upToDate") LocalAccent.current else MaxMutedText, fontSize = 13.sp) }
                     }
-                    "ABOUT" -> { item { Text("MAX STREAM 2.2.0", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold) }; item { Text(l("مشغل IPTV للتلفاز يدعم Xtream Codes وM3U وMedia3 وTMDB وOpenSubtitles.\n\nهذا المنتج يستخدم TMDB API لكنه غير معتمد أو مصدق من TMDB.", "TV IPTV player supporting Xtream Codes, M3U, Media3, TMDB and OpenSubtitles.\n\nThis product uses the TMDB API but is not endorsed or certified by TMDB."), color = MaxMutedText, fontSize = 15.sp) } }
+                    "ABOUT" -> { item { Text("MAX STREAM ${BuildConfig.VERSION_NAME}", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold) }; item { Text(l("مشغل IPTV للتلفاز يدعم Xtream Codes وM3U وMedia3 وTMDB وOpenSubtitles.\n\nهذا المنتج يستخدم TMDB API لكنه غير معتمد أو مصدق من TMDB.", "TV IPTV player supporting Xtream Codes, M3U, Media3, TMDB and OpenSubtitles.\n\nThis product uses the TMDB API but is not endorsed or certified by TMDB."), color = MaxMutedText, fontSize = 15.sp) } }
                 }
             }
         }

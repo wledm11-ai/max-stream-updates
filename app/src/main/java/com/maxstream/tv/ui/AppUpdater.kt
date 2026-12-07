@@ -17,7 +17,24 @@ object AppUpdater {
         "https://api.github.com/repos/wledm11-ai/max-stream-updates/releases/latest"
     private const val stableAssetName = "MAX_STREAM_latest.apk"
 
-    suspend fun downloadLatest(context: Context): Result<File> = withContext(Dispatchers.IO) {
+    data class LatestRelease(val version: String, val downloadUrl: String)
+
+    fun installedVersion(context: Context): String = runCatching {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "0.0.0"
+    }.getOrDefault("0.0.0")
+
+    fun isNewer(latest: String, installed: String): Boolean {
+        val a = latest.removePrefix("v").split(".").map { it.toIntOrNull() ?: 0 }
+        val b = installed.removePrefix("v").split(".").map { it.toIntOrNull() ?: 0 }
+        for (i in 0 until maxOf(a.size, b.size)) {
+            val av = a.getOrElse(i) { 0 }
+            val bv = b.getOrElse(i) { 0 }
+            if (av != bv) return av > bv
+        }
+        return false
+    }
+
+    suspend fun latestRelease(): Result<LatestRelease> = withContext(Dispatchers.IO) {
         runCatching {
             val client = OkHttpClient()
             val releaseRequest = Request.Builder().url(latestReleaseApi)
@@ -47,9 +64,16 @@ object AppUpdater {
                 }
             }
             if (downloadUrl.isBlank()) error("No APK asset found")
+            LatestRelease(releaseJson.optString("tag_name").ifBlank { "0.0.0" }, downloadUrl)
+        }
+    }
+
+    suspend fun downloadLatest(context: Context, release: LatestRelease): Result<File> = withContext(Dispatchers.IO) {
+        runCatching {
+            val client = OkHttpClient()
 
             val apk = File(context.cacheDir, "maxstream-update.apk")
-            client.newCall(Request.Builder().url(downloadUrl)
+            client.newCall(Request.Builder().url(release.downloadUrl)
                 .header("User-Agent", "MAX-STREAM-TV").build()).execute().use { response ->
                 if (!response.isSuccessful) error("APK: HTTP ${response.code}")
                 val body = response.body ?: error("Empty APK")
