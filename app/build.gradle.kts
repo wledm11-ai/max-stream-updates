@@ -12,8 +12,8 @@ android {
         applicationId = "com.maxstream.tv"
         minSdk = 21
         targetSdk = 36
-        versionCode = 15
-        versionName = "2.4.0"
+        versionCode = 16
+        versionName = "2.5.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {

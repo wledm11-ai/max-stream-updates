@@ -1,6 +1,8 @@
 package com.maxstream.tv.ui
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -455,21 +457,27 @@ import com.maxstream.tv.core.*
     selected: String, sections: List<String>, onSection: (String) -> Unit, onSettings: () -> Unit,
     iconAccent: Color, homeRequester: FocusRequester, onHomeRight: () -> Unit
 ) {
-    Column(Modifier.fillMaxHeight().width(82.dp)
-        .background(Color(0x9910172B), RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp))
-        .border(1.dp, MaxRoyalPurple.copy(alpha = .38f), RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp))
+    var expanded by remember { mutableStateOf(false) }
+    val sidebarWidth by animateDpAsState(if (expanded) 204.dp else 78.dp, tween(180), label = "sidebarWidth")
+    val sidebarShape = RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp)
+    Column(Modifier.fillMaxHeight().width(sidebarWidth).animateContentSize(tween(180))
+        .background(Color(0xEE080D18), sidebarShape)
+        .border(1.dp, MaxElectricCyan.copy(alpha = if (expanded) .26f else .16f), sidebarShape)
         .padding(vertical = 14.dp, horizontal = 6.dp), horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(0.dp)) {
-            Text("MAX", color = MaxPurpleSoft, fontSize = 17.sp, fontWeight = FontWeight.Black,
+            Text("MAX", color = Color(0xFFB9A7E8), fontSize = if (expanded) 20.sp else 16.sp, fontWeight = FontWeight.Black,
                 letterSpacing = .5.sp, maxLines = 1)
-            Text("STREAM", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+            Text("STREAM", color = Color(0xFFE7EAF4), fontSize = if (expanded) 11.sp else 9.sp, fontWeight = FontWeight.Bold,
                 letterSpacing = .8.sp, maxLines = 1)
         }
-        SidebarButton("home", l("الرئيسية", "Home"), selected == "HOME", homeRequester, onHomeRight, iconAccent) { onSection("HOME") }
-        sections.forEach { kind -> SidebarButton(iconFor(kind), sidebarName(kind), selected == kind, iconAccent = iconAccent) { onSection(kind) } }
-        SidebarButton("settings", l("الإعدادات", "Settings"), false, iconAccent = iconAccent, onClick = onSettings)
+        SidebarButton("home", l("الرئيسية", "Home"), selected == "HOME", homeRequester, onHomeRight, iconAccent,
+            expanded = expanded, onFocused = { expanded = it }) { onSection("HOME") }
+        sections.forEach { kind -> SidebarButton(iconFor(kind), sidebarName(kind), selected == kind, iconAccent = iconAccent,
+            expanded = expanded, onFocused = { expanded = it }) { onSection(kind) } }
+        SidebarButton("settings", l("الإعدادات", "Settings"), false, iconAccent = iconAccent,
+            expanded = expanded, onFocused = { expanded = it }, onClick = onSettings)
     }
 }
 
@@ -662,7 +670,7 @@ private fun avatarValue(symbol: String, colorIndex: Int) = "${symbol.take(4)}|${
 
 @Composable private fun SidebarButton(icon: String, label: String, selected: Boolean,
     requester: FocusRequester? = null, onRight: (() -> Unit)? = null, iconAccent: Color = MaxElectricCyan,
-    onClick: () -> Unit) {
+    expanded: Boolean = false, onFocused: (Boolean) -> Unit = {}, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(12.dp)
     val iconName = icon
@@ -676,14 +684,19 @@ private fun avatarValue(symbol: String, colorIndex: Int) = "${symbol.take(4)}|${
             modifier = keyModifier
                 .then(if (requester == null) Modifier else Modifier.focusRequester(requester))
                 .fillMaxWidth().height(46.dp).shadow(if (focused) 7.dp else 3.dp, shape)
-                .onFocusChanged { focused = it.hasFocus }
+                .onFocusChanged { focused = it.hasFocus; onFocused(it.hasFocus) }
                 .maxNeonBorder(focused, 2.dp, 12.dp),
             shape = ButtonDefaults.shape(shape, shape, shape, shape, shape),
             colors = ButtonDefaults.colors(
                 containerColor = if (selected) MaxRoyalPurple.copy(alpha = .72f) else Color(0x66121C35), contentColor = MaxText,
                 focusedContainerColor = MaxRoyalPurple.copy(alpha = .98f), focusedContentColor = Color.White),
             contentPadding = PaddingValues(0.dp)) {
-            PremiumIcon(iconName, Modifier.size(26.dp), if (selected) iconAccent else MaxPurpleSoft)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                PremiumIcon(iconName, Modifier.size(25.dp), if (selected) iconAccent else Color(0xFFB8B9C8))
+                if (expanded) Text(label, color = if (selected) Color.White else Color(0xFFD0D2DE), fontSize = 14.sp,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }
