@@ -1,8 +1,6 @@
 package com.maxstream.tv.ui
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -192,20 +190,20 @@ import com.maxstream.tv.core.*
 
     // Keep the focused movie backdrop visible without a full-screen dark veil.
     Box(Modifier.fillMaxSize().background(Color.Transparent)) {
-        Column(Modifier.fillMaxSize().padding(start = 122.dp, end = 24.dp, top = 10.dp, bottom = 10.dp),
+        Column(Modifier.fillMaxSize().padding(start = 24.dp, end = 122.dp, top = 10.dp, bottom = 10.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
             CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Row(Modifier.fillMaxWidth().height(64.dp).focusGroup(), verticalAlignment = Alignment.CenterVertically) {
-                    Spacer(Modifier.weight(1f))
-                    TopSearchBox(query, searchRequester, playlistRequester, firstMovieRequester, onVoiceSearch,
+                    TopSearchBox(query, searchRequester, playlistRequester, firstContentRequester, onVoiceSearch,
                         { value ->
                             if (value.isNotBlank() && section != "SEARCH") vm.section("SEARCH")
                             vm.search(value)
                         })
+                    Spacer(Modifier.weight(1f))
                     MsButton(l("Playlist", "Playlist"), Modifier.width(102.dp).height(30.dp)
                         .border(1.dp, MaxPurpleSoft.copy(alpha = .55f), RoundedCornerShape(18.dp))
                         .focusRequester(playlistRequester)
-                        .focusProperties { canFocus = section == "HOME"; left = searchRequester; right = profileRequester; down = firstMovieRequester },
+                        .focusProperties { canFocus = section == "HOME"; left = searchRequester; right = profileRequester; down = firstContentRequester },
                         onClick = { playlistOpen = true }, containerColor = MaxNavySurface.copy(alpha = .82f),
                         buttonShape = RoundedCornerShape(16.dp), textSize = 11.sp)
                     Box(Modifier.width(86.dp).height(38.dp), contentAlignment = Alignment.Center) {
@@ -220,8 +218,7 @@ import com.maxstream.tv.core.*
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     TopProfileButton(canFocus = section == "HOME", requester = profileRequester,
-                        onDown = firstMovieRequester) { profileOpen = true }
-                    TopSettingsButton(canFocus = section == "HOME", onClick = onSettings)
+                        onDown = firstContentRequester) { profileOpen = true }
                 }
             }
             if (section == "HOME" && (heroDisplay != null || featured.isNotEmpty())) FeaturedHero(
@@ -229,6 +226,7 @@ import com.maxstream.tv.core.*
                 sourceLabel = when (heroSource) { "SERIES" -> l("أفضل المسلسلات", "TOP SERIES"); "TRENDING" -> l("الرائج الآن", "TRENDING NOW"); else -> l("الأفضل لك", "TOP 10 FOR YOU") },
                 onSelect = { onDetail(it) })
             if (section == "HOME") {
+                SectionTilesRow(visibleSections, section, activeIconAccent(settings), vm::section, firstContentRequester)
                 LazyColumn(Modifier.weight(1f).fillMaxWidth().focusGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (featured.isNotEmpty()) item {
                         ShowcaseRow("MOVIES", l("أفضل 10 أفلام", "Top 10 Movies"), featured, homeFocus?.takeIf { it.source == "MOVIES" }?.itemId,
@@ -389,7 +387,7 @@ import com.maxstream.tv.core.*
             }
         }
         CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Box(Modifier.align(Alignment.TopStart)) {
+            Box(Modifier.align(Alignment.TopEnd)) {
                 HomeSidebar(selected = section, sections = visibleSections, iconAccent = activeIconAccent(settings), onSection = vm::section, onSettings = onSettings,
                     homeRequester = homeRequester, onHomeRight = {
                         // Home's right target exists only on the Home showcase. In a
@@ -457,27 +455,21 @@ import com.maxstream.tv.core.*
     selected: String, sections: List<String>, onSection: (String) -> Unit, onSettings: () -> Unit,
     iconAccent: Color, homeRequester: FocusRequester, onHomeRight: () -> Unit
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    val sidebarWidth by animateDpAsState(if (expanded) 204.dp else 78.dp, tween(180), label = "sidebarWidth")
-    val sidebarShape = RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp)
-    Column(Modifier.fillMaxHeight().width(sidebarWidth).animateContentSize(tween(180))
-        .background(Color(0xEE080D18), sidebarShape)
-        .border(1.dp, MaxElectricCyan.copy(alpha = if (expanded) .26f else .16f), sidebarShape)
+    Column(Modifier.fillMaxHeight().width(82.dp)
+        .background(Color(0x9910172B), RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp))
+        .border(1.dp, MaxRoyalPurple.copy(alpha = .38f), RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp))
         .padding(vertical = 14.dp, horizontal = 6.dp), horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(0.dp)) {
-            Text("MAX", color = Color(0xFFB9A7E8), fontSize = if (expanded) 20.sp else 16.sp, fontWeight = FontWeight.Black,
+            Text("MAX", color = MaxPurpleSoft, fontSize = 17.sp, fontWeight = FontWeight.Black,
                 letterSpacing = .5.sp, maxLines = 1)
-            Text("STREAM", color = Color(0xFFE7EAF4), fontSize = if (expanded) 11.sp else 9.sp, fontWeight = FontWeight.Bold,
+            Text("STREAM", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold,
                 letterSpacing = .8.sp, maxLines = 1)
         }
-        SidebarButton("home", l("الرئيسية", "Home"), selected == "HOME", homeRequester, onHomeRight, iconAccent,
-            expanded = expanded, onFocused = { expanded = it }) { onSection("HOME") }
-        sections.forEach { kind -> SidebarButton(iconFor(kind), sidebarName(kind), selected == kind, iconAccent = iconAccent,
-            expanded = expanded, onFocused = { expanded = it }) { onSection(kind) } }
-        SidebarButton("settings", l("الإعدادات", "Settings"), false, iconAccent = iconAccent,
-            expanded = expanded, onFocused = { expanded = it }, onClick = onSettings)
+        SidebarButton("home", l("الرئيسية", "Home"), selected == "HOME", homeRequester, onHomeRight, iconAccent) { onSection("HOME") }
+        sections.forEach { kind -> SidebarButton(iconFor(kind), sidebarName(kind), selected == kind, iconAccent = iconAccent) { onSection(kind) } }
+        SidebarButton("settings", l("الإعدادات", "Settings"), false, iconAccent = iconAccent, onClick = onSettings)
     }
 }
 
@@ -670,7 +662,7 @@ private fun avatarValue(symbol: String, colorIndex: Int) = "${symbol.take(4)}|${
 
 @Composable private fun SidebarButton(icon: String, label: String, selected: Boolean,
     requester: FocusRequester? = null, onRight: (() -> Unit)? = null, iconAccent: Color = MaxElectricCyan,
-    expanded: Boolean = false, onFocused: (Boolean) -> Unit = {}, onClick: () -> Unit) {
+    onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(12.dp)
     val iconName = icon
@@ -684,19 +676,14 @@ private fun avatarValue(symbol: String, colorIndex: Int) = "${symbol.take(4)}|${
             modifier = keyModifier
                 .then(if (requester == null) Modifier else Modifier.focusRequester(requester))
                 .fillMaxWidth().height(46.dp).shadow(if (focused) 7.dp else 3.dp, shape)
-                .onFocusChanged { focused = it.hasFocus; onFocused(it.hasFocus) }
+                .onFocusChanged { focused = it.hasFocus }
                 .maxNeonBorder(focused, 2.dp, 12.dp),
             shape = ButtonDefaults.shape(shape, shape, shape, shape, shape),
             colors = ButtonDefaults.colors(
                 containerColor = if (selected) MaxRoyalPurple.copy(alpha = .72f) else Color(0x66121C35), contentColor = MaxText,
                 focusedContainerColor = MaxRoyalPurple.copy(alpha = .98f), focusedContentColor = Color.White),
             contentPadding = PaddingValues(0.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                PremiumIcon(iconName, Modifier.size(25.dp), if (selected) iconAccent else Color(0xFFB8B9C8))
-                if (expanded) Text(label, color = if (selected) Color.White else Color(0xFFD0D2DE), fontSize = 14.sp,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
+            PremiumIcon(iconName, Modifier.size(26.dp), if (selected) iconAccent else MaxPurpleSoft)
         }
     }
 }
@@ -806,7 +793,7 @@ private fun sortLabel(value: String): String = when (value) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(9.dp)
     Button(onClick = onClick,
-        modifier = Modifier.width(132.dp).height(160.dp)
+        modifier = Modifier.width(150.dp).height(166.dp)
             .then(if (initialRequester == null) Modifier else Modifier.focusRequester(initialRequester))
             .onFocusChanged {
             focused = it.hasFocus
@@ -820,7 +807,7 @@ private fun sortLabel(value: String): String = when (value) {
             focusedContainerColor = MaxRoyalPurple.copy(alpha = .22f), focusedContentColor = Color.White),
         contentPadding = PaddingValues(6.dp)) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            AsyncImage(entry.poster.ifBlank { null }, entry.title, Modifier.fillMaxWidth().height(112.dp),
+            AsyncImage(entry.poster.ifBlank { null }, entry.title, Modifier.fillMaxWidth().height(118.dp),
                 contentScale = ContentScale.Crop)
             Text(entry.title, fontSize = 12.sp, lineHeight = 15.sp, maxLines = 2,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
@@ -832,22 +819,22 @@ private fun sortLabel(value: String): String = when (value) {
 @Composable private fun FeaturedHero(entry: MediaEntry?, index: Int, total: Int, sourceLabel: String,
     onSelect: (MediaEntry) -> Unit) {
     if (entry == null) return
-    Box(Modifier.fillMaxWidth().height(292.dp)) {
+    Box(Modifier.fillMaxWidth().height(202.dp)) {
         // The full-screen backdrop is rendered once by MainActivity from the focused hero item.
         // Keeping the hero surface transparent prevents a second, duplicated poster image.
         Crossfade(entry, animationSpec = tween(450), label = "heroContent") { item ->
-            Column(Modifier.align(Alignment.CenterStart).widthIn(max = 590.dp).padding(horizontal = 28.dp, vertical = 20.dp),
+            Column(Modifier.align(Alignment.CenterStart).widthIn(max = 650.dp).padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text(sourceLabel, color = LocalAccent.current, fontSize = 11.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold)
-                Text(item.title, color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.Bold,
+                Text(item.title, color = Color.White, fontSize = 31.sp, fontWeight = FontWeight.Bold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(listOfNotNull(item.year.takeIf(String::isNotBlank), item.genre.takeIf(String::isNotBlank),
                     if (item.rating > 0) "★ %.1f".format(item.rating) else null).joinToString("  ·  "), color = Color(0xFFE8D89D), fontSize = 13.sp)
                 Text(item.overview.ifBlank { l("اكتشف تفاصيل هذا العمل الآن.", "Discover this title now.") }, color = Color(0xFFE1E7F1),
-                    fontSize = 14.sp, lineHeight = 20.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    fontSize = 13.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val moreShape = RoundedCornerShape(16.dp)
                 Button(onClick = { onSelect(item) },
-                    modifier = Modifier.wrapContentWidth().height(42.dp).defaultMinSize(minWidth = 142.dp)
+                    modifier = Modifier.wrapContentWidth().height(40.dp).defaultMinSize(minWidth = 132.dp)
                         .border(1.dp, MaxPurpleSoft.copy(alpha = .75f), moreShape),
                     shape = ButtonDefaults.shape(moreShape, moreShape, moreShape, moreShape, moreShape),
                     colors = ButtonDefaults.colors(
@@ -855,7 +842,7 @@ private fun sortLabel(value: String): String = when (value) {
                         focusedContainerColor = LocalAccent.current, focusedContentColor = Color.White
                     ),
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp)) {
-                    Text(l("تشغيل / التفاصيل", "Play / Details"), fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                    Text(l("معلومات أكثر", "More info"), fontSize = 14.sp, fontWeight = FontWeight.Bold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }

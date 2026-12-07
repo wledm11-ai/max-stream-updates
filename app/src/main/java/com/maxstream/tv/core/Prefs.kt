@@ -3,7 +3,6 @@ package com.maxstream.tv.core
 import android.content.Context
 import android.util.Base64
 import com.google.gson.Gson
-import com.google.gson.JsonParser
 import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,17 +30,7 @@ class Prefs @Inject constructor(@ApplicationContext context: Context, private va
     private val mutableWatch = MutableStateFlow(allWatch.filter { it.profileId.ifBlank { "main" } == mutableProfileId.value })
     val watch: StateFlow<List<WatchRecord>> = mutableWatch
     private fun load(): AppSettings = runCatching {
-        val s = storage.getString("json", null)?.let { json ->
-            // Gson does not apply Kotlin constructor defaults to fields missing from
-            // an older JSON document. Merge the current defaults first so v2.5.0
-            // installations receive every v2.6.0 setting safely.
-            val stored = JsonParser.parseString(json).asJsonObject
-            val defaults = gson.toJsonTree(AppSettings()).asJsonObject
-            defaults.entrySet().forEach { (key, value) ->
-                if (!stored.has(key) || stored.get(key).isJsonNull) stored.add(key, value)
-            }
-            gson.fromJson(stored, AppSettings::class.java)
-        } ?: AppSettings()
+        val s = storage.getString("json", null)?.let { gson.fromJson(it, AppSettings::class.java) } ?: AppSettings()
         s.copy(tmdbKey = secrets.decrypt(storage.getString("tmdb", "") ?: ""),
             subtitleKey = secrets.decrypt(storage.getString("subtitles", "") ?: ""))
     }.getOrDefault(AppSettings())
