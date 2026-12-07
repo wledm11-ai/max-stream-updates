@@ -1,0 +1,5 @@
+-keepattributes Signature,*Annotation*
+-keep class com.maxstream.tv.core.** { *; }
+-keep class com.maxstream.tv.network.** { *; }
+-keep class com.maxstream.tv.subtitle.** { *; }
+-keep class fi.iki.elonen.** { *; }
