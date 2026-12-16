@@ -60,7 +60,7 @@ import coil.compose.AsyncImage
 import com.maxstream.tv.core.*
 
 @Composable fun HomeScreen(vm: MainViewModel, onAdd: () -> Unit, onSettings: () -> Unit, onDetail: (MediaEntry) -> Unit,
-    livePreview: MediaEntry? = null, onLivePreview: (MediaEntry) -> Unit = {}, onVoiceSearch: () -> Unit = {}) {
+    livePreview: MediaEntry? = null, onLivePreview: (MediaEntry) -> Unit = {}) {
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -194,7 +194,7 @@ import com.maxstream.tv.core.*
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
             CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Row(Modifier.fillMaxWidth().height(64.dp).focusGroup(), verticalAlignment = Alignment.CenterVertically) {
-                    TopSearchBox(query, searchRequester, playlistRequester, firstContentRequester, onVoiceSearch,
+                    TopSearchBox(query, searchRequester, playlistRequester, firstContentRequester,
                         { value ->
                             if (value.isNotBlank() && section != "SEARCH") vm.section("SEARCH")
                             vm.search(value)
@@ -603,12 +603,10 @@ private fun avatarValue(symbol: String, colorIndex: Int) = "${symbol.take(4)}|${
 
 @Composable private fun TopSearchBox(value: String, requester: FocusRequester? = null,
     onRight: FocusRequester? = null, onDown: FocusRequester? = null,
-    onVoiceSearch: () -> Unit = {},
     onValueChange: (String) -> Unit) {
     val keyboard = LocalSoftwareKeyboardController.current
     var focused by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
-    val micRequester = remember { FocusRequester() }
     val shape = RoundedCornerShape(22.dp)
     Box(Modifier.width(215.dp).height(32.dp).clip(shape)
         .background(MaxNavySurface.copy(alpha = .82f))
@@ -620,7 +618,7 @@ private fun avatarValue(symbol: String, colorIndex: Int) = "${symbol.take(4)}|${
             modifier = Modifier.fillMaxWidth()
                 .then(if (requester == null) Modifier else Modifier.focusRequester(requester))
                 .focusProperties {
-                    right = micRequester
+                    if (onRight != null) right = onRight
                     if (onDown != null) down = onDown
                 }
                 .onFocusChanged {
@@ -637,26 +635,12 @@ private fun avatarValue(symbol: String, colorIndex: Int) = "${symbol.take(4)}|${
                 Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     PremiumIcon("search", Modifier.size(19.dp), LocalAccent.current)
-                    Box(Modifier.weight(1f).padding(end = 30.dp)) {
+                    Box(Modifier.weight(1f)) {
                         if (value.isBlank()) Text(l("بحث", "Search"), color = MaxMutedText, fontSize = 12.sp)
                         inner()
                     }
                 }
             })
-        Button(onClick = onVoiceSearch,
-            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 2.dp).size(27.dp)
-                .focusRequester(micRequester)
-                .focusProperties {
-                    if (onRight != null) right = onRight
-                    if (requester != null) left = requester
-                    if (onDown != null) down = onDown
-                },
-            shape = ButtonDefaults.shape(CircleShape, CircleShape, CircleShape, CircleShape, CircleShape),
-            colors = ButtonDefaults.colors(containerColor = Color.Transparent, contentColor = LocalAccent.current,
-                focusedContainerColor = LocalAccent.current.copy(alpha = .30f), focusedContentColor = Color.White),
-            contentPadding = PaddingValues(0.dp)) {
-            PremiumIcon("mic", Modifier.size(16.dp), LocalAccent.current)
-        }
     }
 }
 

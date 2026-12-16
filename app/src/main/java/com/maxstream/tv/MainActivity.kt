@@ -207,7 +207,7 @@ class MainActivity : ComponentActivity() {
                             Box(Modifier.fillMaxSize()) {
                                 HomeScreen(vm, onAdd = { editing = null; vm.clearNotice(); route = "LOGIN" }, onSettings = { route = "SETTINGS" },
                                     onDetail = { vm.details(it); route = "DETAILS" }, livePreview = livePreview,
-                                    onLivePreview = { vm.previewLive(it) }, onVoiceSearch = startVoiceSearch)
+                                    onLivePreview = { vm.previewLive(it) })
                                 if (section == "LIVE" && livePreview != null) {
                                     val preview = livePreview!!
                                     Column(Modifier.align(Alignment.TopEnd).padding(top = 58.dp, end = 116.dp)
