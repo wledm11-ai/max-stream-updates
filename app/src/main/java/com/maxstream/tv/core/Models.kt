@@ -20,7 +20,13 @@ data class Subscription(
 data class Category(val subscriptionId: String, val kind: String, val id: String, val name: String)
 
 @Entity(tableName = "media", primaryKeys = ["subscriptionId", "kind", "id"],
-    indices = [Index(value = ["subscriptionId", "kind", "categoryId"])])
+    indices = [
+        Index(value = ["subscriptionId", "kind", "categoryId"]),
+        Index(value = ["subscriptionId", "kind", "providerOrder"]),
+        Index(value = ["subscriptionId", "kind", "updatedAt"]),
+        Index(value = ["subscriptionId", "kind", "title"]),
+        Index(value = ["subscriptionId", "kind", "tmdbId"])
+    ])
 data class MediaEntry(
     val subscriptionId: String, val kind: String, val id: String,
     val categoryId: String = "", val title: String,

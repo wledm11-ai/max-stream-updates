@@ -116,7 +116,11 @@ class MainViewModel @Inject constructor(
     val livePreview = MutableSharedFlow<PlaybackRequest>(extraBufferCapacity = 1)
     init {
         viewModelScope.launch {
-            focusEvents.debounce(280).collectLatest { entry ->
+            focusEvents.debounce(280)
+                .distinctUntilChangedBy { entry ->
+                    entry?.let { "${it.subscriptionId}:${it.kind}:${it.id}" }
+                }
+                .collectLatest { entry ->
                 mutableFocused.value = entry
                 // Details are loaded only after a click. Enriching every focused
                 // card while scrolling invalidates Room/Paging and makes cards

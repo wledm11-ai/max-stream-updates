@@ -86,7 +86,7 @@ interface CatalogDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun saveMetadata(value: MetadataCache)
 }
 
-@Database(entities = [Subscription::class, Category::class, MediaEntry::class, MetadataCache::class], version = 2, exportSchema = true)
+@Database(entities = [Subscription::class, Category::class, MediaEntry::class, MetadataCache::class], version = 3, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() { abstract fun catalog(): CatalogDao }
 
 val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -94,5 +94,14 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         db.execSQL("ALTER TABLE media ADD COLUMN providerOrder INTEGER NOT NULL DEFAULT 0")
         // Preserve the best available legacy insertion order until the next provider refresh.
         db.execSQL("UPDATE media SET providerOrder = rowid")
+    }
+}
+
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_media_subscriptionId_kind_providerOrder ON media(subscriptionId, kind, providerOrder)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_media_subscriptionId_kind_updatedAt ON media(subscriptionId, kind, updatedAt)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_media_subscriptionId_kind_title ON media(subscriptionId, kind, title)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_media_subscriptionId_kind_tmdbId ON media(subscriptionId, kind, tmdbId)")
     }
 }
