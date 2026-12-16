@@ -805,13 +805,15 @@ private fun sortLabel(value: String): String = when (value) {
         scale = ButtonDefaults.scale(1f, 1.04f, 1f, 1f, 1f),
         colors = ButtonDefaults.colors(containerColor = MaxNavySurface, contentColor = MaxText,
             focusedContainerColor = MaxRoyalPurple.copy(alpha = .22f), focusedContentColor = Color.White),
-        contentPadding = PaddingValues(6.dp)) {
-        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            AsyncImage(entry.poster.ifBlank { null }, entry.title, Modifier.fillMaxWidth().height(118.dp),
+        contentPadding = PaddingValues(0.dp)) {
+        Box(Modifier.fillMaxSize()) {
+            AsyncImage(entry.poster.ifBlank { null }, entry.title, Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop)
-            Text(entry.title, fontSize = 12.sp, lineHeight = 15.sp, maxLines = 2,
-                overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
-            if (entry.rating > 0) Text("★ %.1f".format(entry.rating), color = Color(0xFFF6D58F), fontSize = 10.sp)
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(58.dp)
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE6101622)))))
+            Text(entry.title, color = Color.White, fontSize = 12.sp, lineHeight = 15.sp,
+                fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(8.dp))
         }
     }
 }
@@ -1002,25 +1004,13 @@ private fun sortLabel(value: String): String = when (value) {
             } else {
                 (maxWidth * .68f).coerceIn(70.dp, 128.dp)
             }
-            Column(Modifier.fillMaxWidth()) {
-                Box(Modifier.fillMaxWidth().height(artworkHeight)) {
-                    Artwork(entry.poster, entry.title, Modifier.fillMaxSize(), live = false)
-                    if (entry.rating > 0) Text("★ %.1f".format(entry.rating), color = Color(0xFFF6D58F),
-                        fontSize = 10.sp, lineHeight = 12.sp,
-                        modifier = Modifier.align(Alignment.BottomStart).padding(5.dp)
-                            .background(Color(0xE0101622), RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 3.dp))
-                    if (entry.favorite) Text("♥", color = LocalAccent.current, fontSize = 12.sp,
-                        modifier = Modifier.align(Alignment.TopEnd).padding(5.dp)
-                            .background(Color(0xE0101622), RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 2.dp))
-                }
-                Spacer(Modifier.height(7.dp))
-                Text(entry.title, modifier = Modifier.fillMaxWidth().height(34.dp), fontSize = 13.sp,
-                    lineHeight = 17.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(3.dp))
-                Text(listOf(entry.year, entry.genre).filter(String::isNotBlank).joinToString(" · ")
-                    .ifBlank { sectionName(entry.kind) }, modifier = Modifier.fillMaxWidth(),
-                    color = Color(0xFF9AA9C2), fontSize = 10.sp, lineHeight = 14.sp,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Box(Modifier.fillMaxWidth().height(artworkHeight)) {
+                Artwork(entry.poster, entry.title, Modifier.fillMaxSize(), live = false)
+                Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(64.dp)
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xEA101622)))))
+                Text(entry.title, color = Color.White, fontSize = 13.sp, lineHeight = 17.sp,
+                    fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(8.dp))
             }
         }
     }
